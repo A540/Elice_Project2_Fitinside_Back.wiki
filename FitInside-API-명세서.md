@@ -27,3 +27,32 @@
 | 특정 회원 탈퇴        | DELETE | /api/admin/member       | 관리자 권한으로 특정 회원 탈퇴        | -            | `memberId`     | `{ "message": "회원 정지 완료 : memberId" }`                                                                |
 
 ---
+# 배너 API 명세서
+
+---
+
+## 배너
+
+| **MVP**       | **Method** | **URI**                         | **Description**         | **Request Body**                                                                                      | **Request Params** | **Response**                                                                                          |
+|---------------|------------|----------------------------------|--------------------------|--------------------------------------------------------------------------------------------------------|--------------------|-------------------------------------------------------------------------------------------------------|
+| 배너 목록 조회   | GET        | /api/banners                    | 전체 배너 조회              | -                                                                                                      | -                  | `200 OK`<br>`[{ "id": long, "title": "string", "imageUrl": "string", "displayOrder": int, "targetUrl": "string" }]` |
+| 배너 상세 조회   | GET        | /api/banners/{id}              | 특정 배너 상세 정보 조회       | -                                                                                                      | `id`               | `200 OK`<br>`{ "id": long, "title": "string", "imageUrl": "string", "displayOrder": int, "targetUrl": "string" }` |
+| 배너 생성      | POST       | /api/admin/banners             | 새로운 배너 생성             | `multipart/form-data`<br>`{ "title": "string", "displayOrder": int, "image": File, "targetUrl": "string" }` | -                  | `201 Created`<br>`{ "message": "Banner created" }`                                                     |
+| 배너 수정      | PUT        | /api/admin/banners/{id}        | 배너 정보 수정              | `multipart/form-data`<br>`{ "title": "string", "displayOrder": int, "image": File, "targetUrl": "string" }` | `id`               | `200 OK`<br>`{ "message": "Banner updated" }`                                                          |
+| 배너 삭제      | DELETE     | /api/admin/banners/{id}        | 배너 삭제                 | -                                                                                                      | `id`               | `204 No Content`<br>`{ "message": "Banner deleted" }`                                                  |
+
+---
+
+## 카테고리 API 명세서
+
+---
+
+| **MVP**        | **Method** | **URI**                            | **Description**        | **Request Body**                                                                                                         | **Request Params** | **Response**                                                                                                               |
+|----------------|------------|-------------------------------------|-------------------------|-------------------------------------------------------------------------------------------------------------------------|--------------------|----------------------------------------------------------------------------------------------------------------------------|
+| 카테고리 목록 조회 | GET        | /api/categories                   | 전체 카테고리 조회           | -                                                                                                                       | -                  | `200 OK`<br>`[{ "id": long, "name": "string", "displayOrder": long, "mainDisplayOrder": long, "isDeleted": boolean, "parentId": long, "imageUrl": "string" }]` |
+| 카테고리 생성    | POST       | /api/admin/categories             | 새로운 카테고리 생성          | `{ "name": "string", "displayOrder": long, "mainDisplayOrder": long, "isDeleted": boolean, "parentId": long, "imageUrl": "string" }` | -                  | `201 Created`<br>`{ "message": "Category created" }`                                                                      |
+| 카테고리 수정    | PUT        | /api/admin/categories/{id}        | 카테고리 정보 수정           | `{ "name": "string", "displayOrder": long, "mainDisplayOrder": long, "isDeleted": boolean, "parentId": long, "imageUrl": "string" }` | `id`               | `200 OK`<br>`{ "message": "Category updated" }`                                                                            |
+| 카테고리 삭제    | DELETE     | /api/admin/categories/{id}        | 카테고리 삭제              | -                                                                                                                       | `id`               | `204 No Content`<br>`{ "message": "Category deleted" }`                                                                    |
+
+---
+
