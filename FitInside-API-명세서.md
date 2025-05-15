@@ -105,15 +105,15 @@
 | ✅   | 단일 삭제 | DELETE | /api/carts/{productId}   | 로그인 한 회원의 장바구니 단일 삭제         | `Authorization: Bearer JWT_TOKEN` | -            | **200 OK** : `"장바구니가 삭제되었습니다! cartId: " + cartId`<br>**404 Not Found** : `"해당 장바구니를 찾을 수 없습니다."` |
 | ✅   | 전체 삭제 | DELETE | /api/carts               | 로그인 한 회원의 장바구니 초기화           | `Authorization: Bearer JWT_TOKEN` | -            | **200 OK** : `"장바구니가 초기화되었습니다!"` |
 
-## 📦 주문 (Order)
+## 📦 주문(Order)
 
 ---
 
 ### 사용자
 
 | MVP | Method | URI | Description | Request Body | Request Params | Response |
-|-----|--------|-----|-------------|--------------|----------------|----------|
-| 전체 주문 조회 | GET | /api/orders | 전체 주문 조회 | - | `{ "page": int, "productName": "string" }` | **200 OK**:<br>```json
+| --- | --- | --- | --- | --- | --- | --- |
+| 전체 주문 조회 | GET | /api/orders | 전체 주문 조회 | - | `page: int`<br>`productName: string` | **200 OK** :<br>```json
 {
   "orders": [
     {
@@ -129,8 +129,8 @@
   ],
   "totalPages": int
 }
-```<br>**403 Forbidden**: "권한이 없습니다."<br>**500 Internal Server Error**: "서버 에러" |
-| 주문 상세 조회 | GET | /api/orders/{order_id} | 특정 주문 조회 | - | `order_id` | **200 OK**: "주문 조회 완료"<br>**404 Not Found**: "주문 ID가 존재하지 않습니다."<br>```json
+```<br>**403 Forbidden** : "권한이 없습니다."<br>**500 Internal Server Error** : "서버 에러" |
+| 주문 상세 조회 | GET | /api/orders/{order_id} | 특정 주문 조회 | - | `order_id` | **200 OK** : "주문 조회 완료"<br>```json
 {
   "order_id": Long,
   "order_status": "string",
@@ -151,7 +151,7 @@
   ],
   "created_at": "datetime"
 }
-``` |
+```<br>**404 Not Found** : "주문 ID가 존재하지 않습니다." |
 | 주문 생성 | POST | /api/order | 사용자 주문 생성 | ```json
 {
   "postalCode": "string",
@@ -174,7 +174,7 @@
     }
   ]
 }
-``` | - | **201 Created**:<br>```json
+``` | - | **201 Created** :<br>```json
 {
   "orderId": int,
   "orderStatus": "string",
@@ -200,14 +200,14 @@
     }
   ]
 }
-```<br>**400 Bad Request**: "품절된 상품"<br>**403 Forbidden**: "권한이 없습니다."<br>**404 Not Found**: "비어있는 장바구니"<br>**500 Internal Server Error**: "서버 에러" |
-| 주문 수정 | PATCH | /api/orders/{order_id} | 사용자 주문 수정 (배송 전이면 배송지 수정 가능) | ```json
+```<br>**400 Bad Request** : "품절된 상품"<br>**403 Forbidden** : "권한이 없습니다."<br>**404 Not Found** : "비어있는 장바구니"<br>**500 Internal Server Error** : "서버 에러" |
+| 주문 수정 | PATCH | /api/orders/{order_id} | 사용자 주문 수정<br>배송 전이면 배송지 수정 가능 | ```json
 {
   "delivery_address": "string",
   "delivery_receiver": "string",
   "delivery_phone": "string"
 }
-``` | `order_id` | **200 OK**: "주문 배송지 수정 완료"<br>**404 Not Found**: "주문 ID가 존재하지 않습니다."<br>```json
+``` | `order_id` | **200 OK** : "주문 배송지 수정 완료"<br>```json
 {
   "order_id": Long,
   "order_status": "string",
@@ -219,49 +219,6 @@
   "order_product_ids": [int],
   "created_at": "datetime"
 }
-``` |
-| 주문 삭제 | DELETE | /api/orders/{order_id} | 주문 취소 (배송 전이면 주문 삭제 가능, 상태 변경 포함) | - | `order_id` | **200 OK**: "주문 취소 완료" + `order_id`<br>**403 Forbidden**: "권한이 없습니다."<br>**404 Not Found**: "주문 ID가 존재하지 않습니다." |
+```<br>**404 Not Found** : "주문 ID가 존재하지 않습니다." |
+| 주문 삭제 | DELETE | /api/orders/{order_id} | 주문 취소<br>배송 전이면 주문 삭제 가능<br>주문 상태 변경 | - | `order_id` | **200 OK** : "주문 취소 완료" + order_id<br>**403 Forbidden** : "권한이 없습니다."<br>**404 Not Found** : "주문 ID가 존재하지 않습니다." |
 
----
-
-### 관리자
-
-| MVP | Method | URI | Description | Request Body | Request Params | Response |
-|-----|--------|-----|-------------|--------------|----------------|----------|
-| 전체 주문 조회 | GET | /api/admin/orders | 모든 회원의 전체 주문 조회 | - | `{ "page": int, "orderStatus": "string", "startDate": "localDateTime", "endDate": "localDateTime" }` | **200 OK**:<br>```json
-{
-  "orders": [
-    {
-      "orderId": int,
-      "orderStatus": "string",
-      "totalPrice": int,
-      "discountedTotalPrice": int,
-      "email": "string",
-      "createdAt": "localDateTime",
-      "coupons": [
-        {
-          "couponId": int,
-          "name": "string",
-          "discountPrice": int
-        }
-      ]
-    }
-  ],
-  "totalPages": int
-}
-```<br>**403 Forbidden**: "권한이 없습니다."<br>**500 Internal Server Error**: "서버 에러" |
-| 주문 수정 | PATCH | /api/admin/orders/{order_id}/status | 주문 상태 수정 | `{ "status": "string" }` | `order_id` | **200 OK**: "주문 상태 변경 완료"<br>**403 Forbidden**: "권한이 없습니다."<br>**404 Not Found**: "주문 ID가 존재하지 않습니다."<br>```json
-{
-  "order_id": Long,
-  "order_status": "string",
-  "total_price": int,
-  "delivery_address": "string",
-  "created_at": "datetime"
-}
-``` |
-| 주문 삭제 | DELETE | /api/admin/orders/{order_id} | 특정 주문 삭제 (재고 이슈 등으로 인한) | - | `order_id` | **200 OK**: "주문 삭제 완료" + `order_id`<br>**403 Forbidden**: "권한이 없습니다."<br>**404 Not Found**: "주문 ID가 존재하지 않습니다."<br>```json
-{
-  "order_id": Long,
-  "is_deleted": "string"
-}
-``` |
