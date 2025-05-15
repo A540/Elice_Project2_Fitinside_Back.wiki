@@ -149,3 +149,22 @@
 | ✅ | 쿠폰 이메일 전송 | POST | /api/admin/coupons/email | 쿠폰 미보유 회원에게 쿠폰 이메일 전송 | Authorization: Bearer JWT_TOKEN | `{ "couponId": Long, "address": "String", "template": "String" }` | - | - **200 OK** : "쿠폰 이메일 전송을 완료했습니다! email: {email}"<br>- **400 Bad Request** : "쿠폰 정보가 유효하지 않습니다."<br>- **400 Bad Request** : "이메일 정보가 유효하지 않습니다."<br>- **404 Not Found** : "해당 쿠폰을 찾을 수 없습니다." |
 | ✅ | 쿠폰 미보유 회원 조회 | GET | /api/admin/coupons/{couponId}/members | couponId 에 해당하는 쿠폰을 미보유한 회원 목록 조회 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : `{ "message": "쿠폰 미보유 회원 목록을 조회했습니다!", "members": [{ "email": "String", "userName": "String" }], "totalPages": int }`<br>- **404 Not Found** : "해당 쿠폰을 찾을 수 없습니다." |
 
+### 회원 (쿠폰)
+
+---
+
+**공통 응답**
+- 403 Forbidden : "권한이 없는 사용자입니다."
+- 500 Internal Server Error : "서버 에러"
+
+| 확인 | MVP | Method | URI | Description | Headers | Request Body | RequestParam | Response |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ✅ | 보유 쿠폰 전체 조회 | GET | /api/coupons | 로그인 한 회원의 보유 쿠폰 전체 조회 (유효한 쿠폰만 / 전체 쿠폰 조회) | Authorization: Bearer JWT_TOKEN | - | `page: int, includeInActiveCoupons: boolean` | - **200 OK** : `{ "message": "쿠폰 목록 조회 완료했습니다!", "coupons": [{ "id": Long, "name": "String", "code": "String", "type": "CouponType", "value": int, "percentage": int, "minValue": int, "active": true, "expiredAt": "LocalDate", "categoryName": "String", "used": false }], "totalPages": int }` |
+| ✅ | 적용 가능 쿠폰 전체 조회 | GET | /api/coupons/{productId} | productId에 해당하는 상품에 적용 가능한 쿠폰 목록 조회 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : `{ "message": "쿠폰 목록 조회 완료했습니다!", "coupons": [{ "name": "String", "couponMemberId": Long, "type": "CouponType", "value": int, "percentage": int, "minValue": int, "expiredAt": "LocalDate" }] }`<br>- **404 Not Found** : "해당 상품을 찾을 수 없습니다." |
+| ✅ | 쿠폰 검색 | GET | /api/coupons/code/{couponCode} | 쿠폰 다운로드를 위해 쿠폰 코드로 단일 검색 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : `{ "id": Long, "name": "String", "code": "String", "type": "CouponType", "value": int, "percentage": int, "minValue": int, "active": true, "expiredAt": "LocalDate", "categoryName": "String", "used": false }`<br>- **400 Bad Request** : "쿠폰 정보가 유효하지 않습니다." |
+| ✅ | 웰컴 쿠폰 목록 조회 | GET | /api/coupons/welcome | 이름에 "웰컴" 포함된 쿠폰 목록 조회 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : `{ "message": "쿠폰 목록 조회 완료했습니다!", "coupons": [{ "id": Long, "name": "String", "code": "String", "type": "CouponType", "value": int, "percentage": int, "minValue": int, "active": true, "expiredAt": "LocalDate", "categoryName": "String", "used": false }], "totalPages": int }` |
+| ✅ | 보유한 웰컴 쿠폰 목록 조회 | GET | /api/coupons/my-welcome | 보유한 웰컴 쿠폰 목록 조회 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : `{ "message": "쿠폰 목록 조회 완료했습니다!", "couponIds": [Long] }` |
+| ✅ | 쿠폰 다운로드 | POST | /api/coupons | 쿠폰 코드를 입력하여 쿠폰 다운로드 | Authorization: Bearer JWT_TOKEN | `code: String` | - | - **201 Created** : "쿠폰이 다운로드되었습니다! couponMemberId: {id}"<br>- **400 Bad Request** : "쿠폰 정보가 유효하지 않습니다."<br>- **404 Not Found** : "해당하는 정보의 사용자를 찾을 수 없습니다."<br>- **409 Conflict** : "쿠폰 등록 이력이 존재합니다." |
+| ✅ | 쿠폰 사용 | POST | /api/coupons/{couponMemberId} | 상품에 쿠폰 사용 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : "쿠폰이 사용되었습니다! couponMemberId: {id}"<br>- **400 Bad Request** : "쿠폰 정보가 유효하지 않습니다." |
+| ✅ | 쿠폰 적용 주문 조회 | GET | /api/coupons/{couponId}/order | couponId에 해당하는 쿠폰을 사용한 주문 내역 조회 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : "String" (주문 번호 문자열 반환)<br>- **404 Not Found** : "해당 쿠폰을 찾을 수 없습니다."<br>- **404 Not Found** : "주문을 찾을 수 없습니다." |
+
