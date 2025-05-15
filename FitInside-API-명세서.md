@@ -128,3 +128,24 @@
 | 전체 주문 조회 | GET | /api/admin/orders | 모든 회원의 전체 주문 조회 | - | `page: int, orderStatus: string, startDate: localDateTime, endDate: localDateTime` | - **200 OK** : `{ "orders": [{ "orderId": int, "orderStatus": "string", "totalPrice": int, "discountedTotalPrice": int, "email": "string", "createdAt": "localDateTime", "coupons": [{ "couponId": int, "name": "string", "discountPrice": int }] }], "totalPages": int }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **500 Internal Server Error** : "서버 에러" |
 | 주문 수정 | PATCH | /api/admin/orders/{order_id}/status | 주문 상태 수정 | `{ "status": "string" }` | `order_id` | - **200 OK** : "주문 상태 변경 완료"<br>`{ "order_id": Long, "order_status": "string", "total_price": int, "delivery_address": "string", "created_at": "datetime" }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **404 Not Found** : "주문 ID가 존재하지 않습니다." |
 | 주문 삭제 | DELETE | /api/admin/orders/{order_id} | 특정 주문 삭제 (재고 이슈 등으로 인한) | - | `order_id` | - **200 OK** : "주문 삭제 완료" + order_id<br>- **403 Forbidden** : "권한이 없습니다."<br>- **404 Not Found** : "주문 ID가 존재하지 않습니다."<br>`{ "order_id": Long, "is_deleted": "string" }` |
+
+### 쿠폰(`Coupon`)
+
+---
+
+### 관리자
+
+**공통 응답**
+- 403 Forbidden : “권한이 없는 사용자입니다.”
+- 404 Not Found : “해당하는 정보의 사용자를 찾을 수 없습니다.”
+- 500 Internal Server Error : “서버 에러”
+
+| 확인 | MVP | Method | URI | Description | Headers | Request Body | Request Param | Response |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ✅✅ | 쿠폰 목록 조회 | GET | /api/admin/coupons | 존재하는 쿠폰 전체 조회 (유효한 쿠폰만 / 전체 쿠폰 조회) | Authorization: Bearer JWT_TOKEN | - | `page: int, includeInActiveCoupons: boolean` | - **200 OK** : `{ "message": "쿠폰 목록 조회 완료했습니다!", "coupons": [{ "id": Long, "name": "String", "code": "String", "type": "CouponType", "value": int, "percentage": int, "minValue": int, "active": boolean, "expiredAt": "LocalDate", "categoryName": "String", "used": boolean }], "totalPages": int }` |
+| ✅ | 특정 쿠폰 보유 회원 목록 조회 | GET | /api/admin/coupons/{couponId} | couponId에 해당하는 쿠폰을 보유한 회원 목록 조회 | Authorization: Bearer JWT_TOKEN | - | `page: int` | - **200 OK** : `{ "message": "쿠폰 보유 회원 목록 조회 완료했습니다!", "members": [{ "email": "String", "userName": "String" }], "totalPages": int }` |
+| ✅✅ | 쿠폰 생성 | POST | /api/admin/coupons | 새로운 쿠폰 생성 | Authorization: Bearer JWT_TOKEN | `{ "name": "String", "type": "CouponType", "value": int, "percentage": int, "minValue": int, "expiredAt": "LocalDate", "categoryId": Long }` | - | - **201 Created** : "쿠폰이 생성되었습니다! couponId: {id}"<br>- **400 Bad Request** : "쿠폰 생성 정보가 유효하지 않습니다."<br>- **404 Not Found** : "해당 카테고리를 찾을 수 없습니다." |
+| ✅✅ | 쿠폰 비활성화 | DELETE | /api/admin/coupons/{couponId} | 쿠폰 비활성화 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : "쿠폰이 비활성화 되었습니다! couponId: {id}"<br>- **404 Not Found** : "해당 쿠폰을 찾을 수 없습니다." |
+| ✅ | 쿠폰 이메일 전송 | POST | /api/admin/coupons/email | 쿠폰 미보유 회원에게 쿠폰 이메일 전송 | Authorization: Bearer JWT_TOKEN | `{ "couponId": Long, "address": "String", "template": "String" }` | - | - **200 OK** : "쿠폰 이메일 전송을 완료했습니다! email: {email}"<br>- **400 Bad Request** : "쿠폰 정보가 유효하지 않습니다."<br>- **400 Bad Request** : "이메일 정보가 유효하지 않습니다."<br>- **404 Not Found** : "해당 쿠폰을 찾을 수 없습니다." |
+| ✅ | 쿠폰 미보유 회원 조회 | GET | /api/admin/coupons/{couponId}/members | couponId 에 해당하는 쿠폰을 미보유한 회원 목록 조회 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : `{ "message": "쿠폰 미보유 회원 목록을 조회했습니다!", "members": [{ "email": "String", "userName": "String" }], "totalPages": int }`<br>- **404 Not Found** : "해당 쿠폰을 찾을 수 없습니다." |
+
