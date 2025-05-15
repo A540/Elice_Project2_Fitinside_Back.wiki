@@ -53,3 +53,28 @@
 
 ---
 
+## 🎁 상품
+
+---
+
+### Product API 명세서 (기타에 price 가격 제한)
+
+| MVP | Method | URI | Description | Request Body | Request Params | Response |
+| --- | --- | --- | --- | --- | --- | --- |
+| 상품 목록 조회 | GET | /api/products | 전체 상품 목록 조회 (페이지네이션, 정렬, 검색 적용) | - | page (int), size (int), sortField (string), sortDir (string), keyword (string) | **200 OK** : 상품 목록 조회 성공<br>`{ "id": Long, "categoryId": Long, "categoryName": "string", "productName": "string", "price": int, "createdAt": "datetime", "soldOut": boolean }`<br>**400 Bad Request** : 잘못된 요청 |
+| 카테고리별 상품 목록 조회 | GET | /api/products/category/{categoryId} | 특정 카테고리 상품 목록 조회 (페이지네이션, 정렬, 검색 적용) | - | categoryId (Long), page (int), size (int), sortField (string), sortDir (string), keyword (string) | **200 OK** : 카테고리별 상품 목록 조회 성공<br>`{ "id": Long, "categoryId": Long, "categoryName": "string", "productName": "string", "price": int, "createdAt": "datetime", "soldOut": boolean }`<br>**400 Bad Request** : 잘못된 요청 |
+| 상품 상세 조회 | GET | /api/products/{id} | 특정 상품 상세 조회 | - | id (Long) | **200 OK** : 상품 상세 조회 성공<br>`{ "id": Long, "categoryId": Long, "categoryName": "string", "productName": "string", "price": int, "info": "string", "manufacturer": "string", "productImgUrls": ["url1", "url2"], "createdAt": "datetime", "updatedAt": "datetime", "soldOut": boolean }`<br>**400 Bad Request** : 잘못된 요청<br>**404 Not Found** : 상품을 찾을 수 없음 |
+| 카테고리 이름별 상품 목록 조회 | GET | /api/products/byCategory | 카테고리 이름을 기반으로 상품 목록 조회 | - | page (int), size (int), sortField (string), sortDir (string), keyword (string) | **200 OK** : 카테고리 이름별 상품 목록 조회 성공<br>`{ "id": Long, "categoryId": Long, "categoryName": "string", "productName": "string", "price": int, "createdAt": "datetime", "soldOut": boolean }`<br>**400 Bad Request** : 잘못된 요청 |
+
+---
+
+### ProductAdmin API 명세서
+
+| MVP | Method | URI | Description | Request Body | Request Params | Response |
+| --- | --- | --- | --- | --- | --- | --- |
+| 상품 등록 | POST | /api/admin/products | 새로운 상품을 등록하며 이미지를 함께 업로드합니다. | - categoryName (String)<br>- productName (String)<br>- price (Integer)<br>- info (String)<br>- stock (Integer)<br>- manufacturer (String)<br>- productImgUrls (Array)<br>- productDescImgUrls (Array) | - | **201 Created** : 상품 등록 성공<br>`{ "id": Long, "categoryId": Long, "categoryName": "String", "productName": "String", "price": Integer, "info": "String", "stock": Integer, "productImgUrls": ["url1", "url2"], "productDescImgUrls": ["url1", "url2"], "createdAt": "datetime", "soldOut": boolean }`<br>**400 Bad Request** : 잘못된 요청<br>**401 Unauthorized** : 인증되지 않은 사용자<br>**404 Not Found** : 카테고리가 존재하지 않음 |
+| 상품 수정 | PUT | /api/admin/products/{id} | 기존 상품의 정보를 수정합니다. 이미지를 함께 수정할 수 있습니다. | - categoryName (String)<br>- productName (String)<br>- price (Integer)<br>- info (String)<br>- stock (Integer)<br>- manufacturer (String)<br>- productImgUrls (Array)<br>- productDescImgUrls (Array) | id (Long) | **200 OK** : 상품 수정 성공<br>`{ "id": Long, "categoryId": Long, "categoryName": "String", "productName": "String", "price": Integer, "info": "String", "stock": Integer, "productImgUrls": ["url1", "url2"], "productDescImgUrls": ["url1", "url2"], "createdAt": "datetime", "soldOut": boolean }`<br>**400 Bad Request** : 잘못된 요청<br>**401 Unauthorized** : 인증되지 않은 사용자<br>**404 Not Found** : 상품을 찾을 수 없음 |
+| 상품 삭제 | DELETE | /api/admin/products/{id} | 상품을 삭제합니다. (soft delete) | - | id (Long) | **200 OK** : 상품 삭제 성공<br>`{ "id": Long, "categoryId": Long, "categoryName": "String", "productName": "String", "price": Integer, "info": "String", "stock": Integer, "productImgUrls": ["url1", "url2"], "productDescImgUrls": ["url1", "url2"], "createdAt": "datetime", "deleted": true, "soldOut": boolean }`<br>**400 Bad Request** : 잘못된 요청<br>**401 Unauthorized** : 인증되지 않은 사용자<br>**404 Not Found** : 상품을 찾을 수 없음 |
+| 상품 이미지 삭제 | DELETE | /api/admin/products/{id}/images | 특정 상품의 이미지를 삭제합니다. | - | id (Long), imageUrlsToDelete (Array) | **200 OK** : 이미지 삭제 성공<br>`{ "message": "이미지가 성공적으로 삭제되었습니다." }`<br>**400 Bad Request** : 잘못된 요청<br>**401 Unauthorized** : 인증되지 않은 사용자<br>**404 Not Found** : 상품을 찾을 수 없음 |
+| 상품 설명 이미지 삭제 | DELETE | /api/admin/products/{id}/description-images | 특정 상품의 설명 이미지를 삭제합니다. | - | id (Long), descImageUrlsToDelete (Array) | **200 OK** : 설명 이미지 삭제 성공<br>`{ "message": "설명 이미지가 성공적으로 삭제되었습니다." }`<br>**400 Bad Request** : 잘못된 요청<br>**401 Unauthorized** : 인증되지 않은 사용자<br>**404 Not Found** : 상품을 찾을 수 없음 |
+
