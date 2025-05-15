@@ -168,3 +168,17 @@
 | ✅ | 쿠폰 사용 | POST | /api/coupons/{couponMemberId} | 상품에 쿠폰 사용 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : "쿠폰이 사용되었습니다! couponMemberId: {id}"<br>- **400 Bad Request** : "쿠폰 정보가 유효하지 않습니다." |
 | ✅ | 쿠폰 적용 주문 조회 | GET | /api/coupons/{couponId}/order | couponId에 해당하는 쿠폰을 사용한 주문 내역 조회 | Authorization: Bearer JWT_TOKEN | - | - | - **200 OK** : "String" (주문 번호 문자열 반환)<br>- **404 Not Found** : "해당 쿠폰을 찾을 수 없습니다."<br>- **404 Not Found** : "주문을 찾을 수 없습니다." |
 
+### 배송지(`Address`)
+
+---
+
+| MVP | Method | URI | Description | Request Body | Request Params | Response |
+| --- | --- | --- | --- | --- | --- | --- |
+| 전체 배송지 조회 | GET | /api/addresses | 각 회원의 전체 배송지 조회 | - | - | - **200 OK** : `[ { "addressId": int, "deliveryReceiver": "string", "deliveryPhone": int, "postalCode": "string", "deliveryAddress": "string", "detailedAddress": "string", "deliveryMemo": "string", "defaultAddress": "string" } ]`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **500 Internal Server Error** : "서버 에러" |
+| 배송지 조회 | GET | /api/addresses/{address_id} | 상세 배송지 조회 | - | `address_id` | - **200 OK** : `{ "addressId": int, "deliveryReceiver": "string", "deliveryPhone": int, "postalCode": "string", "deliveryAddress": "string", "detailedAddress": "string", "deliveryMemo": "string", "defaultAddress": "string" }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **500 Internal Server Error** : "서버 에러" |
+| 기본 배송지 조회 | GET | /api/addresses/default | 기본 배송지 조회 | - | - | - **200 OK** : `{ "addressId": int, "deliveryReceiver": "string", "deliveryPhone": int, "postalCode": "string", "deliveryAddress": "string", "detailedAddress": "string", "deliveryMemo": "string", "defaultAddress": "string" }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **500 Internal Server Error** : "서버 에러" |
+| 배송지 생성 | POST | /api/addresses | 새 배송지 정보를 입력하면 무조건 추가 생성 | `{ "deliveryReceiver": "string", "deliveryPhone": "string", "postalCode": "string", "deliveryAddress": "string", "detailedAddress": "string", "deliveryMemo": "string", "defaultAddress": "string" }` | - | - **201 Created** : `{ "addressId": int, "deliveryReceiver": "string", "deliveryPhone": "string", "postalCode": "string", "deliveryAddress": "string", "detailedAddress": "string", "deliveryMemo": "string", "defaultAddress": "string" }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **500 Internal Server Error** : "서버 에러" |
+| 배송지 수정 | PATCH | /api/addresses/{address_id} | 배송지 수정 | `{ "deliveryReceiver": "string", "deliveryPhone": "string", "postalCode": "string", "deliveryAddress": "string", "detailedAddress": "string", "deliveryMemo": "string", "defaultAddress": "string" }` | `address_id` | - **200 OK** : `{ "addressId": int, "deliveryReceiver": "string", "deliveryPhone": "string", "postalCode": "string", "deliveryAddress": "string", "detailedAddress": "string", "deliveryMemo": "string", "defaultAddress": "string" }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **404 Not Found** : "존재하지 않는 배송지"<br>- **500 Internal Server Error** : "서버 에러" |
+| 배송지 삭제 | DELETE | /api/addresses/{address_id} | 배송지 삭제 | - | `address_id` | - **200 OK** : `{ "message": "배송지 삭제 완료" }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **404 Not Found** : "존재하지 않는 배송지"<br>- **500 Internal Server Error** : "서버 에러" |
+| 기본 배송지 설정/해제 | PATCH | /api/addresses/{address_id}/default | 기본 배송지로 설정/해제 | - | `{ "address_id": int, "isDefault": "string" }` | - **200 OK** : `{ "message": "기본 배송지 설정 완료" }`<br>- **403 Forbidden** : "권한이 없습니다."<br>- **500 Internal Server Error** : "서버 에러" |
+
