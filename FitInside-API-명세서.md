@@ -78,3 +78,29 @@
 | 상품 이미지 삭제 | DELETE | /api/admin/products/{id}/images | 특정 상품의 이미지를 삭제합니다. | - | id (Long), imageUrlsToDelete (Array) | **200 OK** : 이미지 삭제 성공<br>`{ "message": "이미지가 성공적으로 삭제되었습니다." }`<br>**400 Bad Request** : 잘못된 요청<br>**401 Unauthorized** : 인증되지 않은 사용자<br>**404 Not Found** : 상품을 찾을 수 없음 |
 | 상품 설명 이미지 삭제 | DELETE | /api/admin/products/{id}/description-images | 특정 상품의 설명 이미지를 삭제합니다. | - | id (Long), descImageUrlsToDelete (Array) | **200 OK** : 설명 이미지 삭제 성공<br>`{ "message": "설명 이미지가 성공적으로 삭제되었습니다." }`<br>**400 Bad Request** : 잘못된 요청<br>**401 Unauthorized** : 인증되지 않은 사용자<br>**404 Not Found** : 상품을 찾을 수 없음 |
 
+### 🖼️ Image API 명세서
+
+---
+
+| MVP | Method | URI                  | Description                        | Request Body             | Request Params            | Response |
+|-----|--------|----------------------|------------------------------------|---------------------------|----------------------------|----------|
+| 이미지 업로드 | POST   | /api/images/upload     | S3 버킷에 이미지를 업로드합니다.         | `MultipartFile` (image 파일) | -                          | **200 OK** : 이미지 업로드 성공<br>`{ "imageUrl": "string" }`<br>**400 Bad Request** |
+| 이미지 삭제   | DELETE | /api/images/delete     | S3 버킷에서 이미지를 삭제합니다.         | -                         | imageAddress (String)     | **200 OK** : 이미지 삭제 성공<br>`{ "message": "이미지가 성공적으로 삭제되었습니다." }`<br>**400 Bad Request** |
+
+---
+
+### 🛒 장바구니 (Cart) API 명세서
+
+---
+
+**공통 응답**
+- **403 Forbidden** : `"권한이 없는 사용자입니다."`
+- **500 Internal Server Error** : `"서버 에러"`
+
+| 확인 | MVP   | Method | URI                     | Description                        | Headers                           | Request Body | Response |
+|------|--------|--------|--------------------------|-------------------------------------|------------------------------------|--------------|----------|
+| ✅   | 조회   | GET    | /api/carts               | 로그인 한 회원의 장바구니 목록 조회         | `Authorization: Bearer JWT_TOKEN` | -            | **200 OK** :<br>```json\n{\n  "message": "장바구니 조회 완료했습니다!",\n  "carts": [\n    {\n      "productId": Long,\n      "quantity": int\n    }\n  ]\n}``` |
+| ✅   | 추가   | POST   | /api/carts               | 로그인 한 회원의 장바구니 추가             | `Authorization: Bearer JWT_TOKEN` | ```json\n{\n  "productId": Long,\n  "quantity": int\n}``` | **201 Created** : `"장바구니가 추가되었습니다! cartId: " + cartId`<br>**400 Bad Request** : `"상품 수량은 1개 이상 20개 이하여야 합니다."`<br>**404 Not Found** : `"해당 상품을 찾을 수 없습니다."`, `"해당하는 정보의 사용자를 찾을 수 없습니다."` |
+| ✅   | 수정   | PUT    | /api/carts               | 로그인 한 회원의 장바구니 정보 수정         | `Authorization: Bearer JWT_TOKEN` | ```json\n{\n  "productId": Long,\n  "quantity": int\n}``` | **200 OK** : `"장바구니가 수정되었습니다! cartId: " + cartId`<br>**400 Bad Request** : `"상품 수량은 1개 이상 20개 이하여야 합니다."`<br>**404 Not Found** : `"해당 상품을 찾을 수 없습니다."`, `"해당하는 정보의 사용자를 찾을 수 없습니다."`, `"해당 장바구니를 찾을 수 없습니다."` |
+| ✅   | 단일 삭제 | DELETE | /api/carts/{productId}   | 로그인 한 회원의 장바구니 단일 삭제         | `Authorization: Bearer JWT_TOKEN` | -            | **200 OK** : `"장바구니가 삭제되었습니다! cartId: " + cartId`<br>**404 Not Found** : `"해당 장바구니를 찾을 수 없습니다."` |
+| ✅   | 전체 삭제 | DELETE | /api/carts               | 로그인 한 회원의 장바구니 초기화           | `Authorization: Bearer JWT_TOKEN` | -            | **200 OK** : `"장바구니가 초기화되었습니다!"` |
