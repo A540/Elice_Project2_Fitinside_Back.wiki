@@ -40,6 +40,8 @@
 
 ---
 
+## 카테고리
+
 ---
 
 | **MVP**        | **Method** | **URI**                            | **Description**        | **Request Body**                                                                                                         | **Request Params** | **Response**                                                                                                               |
