@@ -1,5 +1,3 @@
-# 회원 API 명세
-
 ## 사용자 (User)
 
 ---
@@ -27,7 +25,6 @@
 | 특정 회원 탈퇴        | DELETE | /api/admin/member       | 관리자 권한으로 특정 회원 탈퇴        | -            | `memberId`     | `{ "message": "회원 정지 완료 : memberId" }`                                                                |
 
 ---
-# 배너 API 명세서
 
 ---
 
@@ -42,8 +39,6 @@
 | 배너 삭제      | DELETE     | /api/admin/banners/{id}        | 배너 삭제                 | -                                                                                                      | `id`               | `204 No Content`<br>`{ "message": "Banner deleted" }`                                                  |
 
 ---
-
-## 카테고리 API 명세서
 
 ---
 
